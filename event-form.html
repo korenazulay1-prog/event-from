@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>העמדה הקסומה – טופס הכנה לאירוע</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dark: #9a7a30;
+    --bg: #0d0d0d;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --border: #2e2e2e;
+    --border-gold: rgba(201,168,76,0.3);
+    --text: #f0ece0;
+    --text-muted: #888;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* ===== SHARED ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== ADMIN SCREEN ===== */
+  #admin-screen {
+    min-height: 100vh;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 60%), var(--bg);
+  }
+  #admin-screen.active { display: flex; }
+
+  .admin-card {
+    background: var(--bg2);
+    border: 1px solid var(--border-gold);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 0 60px rgba(201,168,76,0.06);
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .logo-area .brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+  .logo-area .sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .divider-gold {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 16px auto;
+  }
+
+  .admin-title {
+    font-size: 16px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .field {
+    margin-bottom: 20px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+  .field input, .field select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--gold);
+  }
+  .field select option { background: var(--bg3); }
+
+  .btn-generate {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+    border: none;
+    border-radius: var(--radius);
+    color: #0d0d0d;
+    font-family: 'Heebo', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-generate:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-generate:active { transform: translateY(0); }
+
+  .link-result {
+    display: none;
+    margin-top: 24px;
+    background: var(--bg3);
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .link-result .link-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .link-result .link-text {
+    font-size: 13px;
+    color: var(--gold-light);
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  .btn-copy {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    color: var(--gold);
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-copy:hover { background: var(--gold); color: #0d0d0d; }
+  .btn-copy.copied { background: #2a6e3f; border-color: #2a6e3f; color: #fff; }
+
+  /* ===== CLIENT SCREEN ===== */
+  #client-screen {
+    min-height: 100vh;
+    padding: 0 0 80px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.06) 0%, transparent 55%), var(--bg);
+  }
+
+  .client-header {
+    text-align: center;
+    padding: 48px 24px 36px;
+    border-bottom: 1px solid var(--border-gold);
+    background: linear-gradient(180deg, rgba(201,168,76,0.05) 0%, transparent 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .client-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .client-header .brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .client-header .event-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .client-header .event-meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .meta-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid var(--border-gold);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--gold-light);
+  }
+  .client-header .welcome-text {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 20px;
+    line-height: 1.7;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .form-body {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  .question-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .question-card:focus-within { border-color: var(--border-gold); }
+
+  .q-number {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .q-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  /* Frame options */
+  .frames-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .frame-option input[type="radio"] { display: none; }
+  .frame-option label {
+    display: block;
+    cursor: pointer;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .frame-option input:checked + label {
+    border-color: var(--gold);
+  }
+  .frame-option label:hover { transform: scale(1.01); border-color: var(--border-gold); }
+  .frame-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+    background: var(--bg3);
+  }
+  /* Placeholder frame previews (replace with real images) */
+  .frame-placeholder {
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .frame-placeholder.f1 { background: linear-gradient(160deg, #1a1208, #2d2010); border: 12px solid #8B7355; }
+  .frame-placeholder.f2 { background: linear-gradient(160deg, #0f1a1a, #162828); border: 12px solid #4a7c7c; }
+  .frame-placeholder.f3 { background: linear-gradient(160deg, #1a0f14, #2d1520); border: 12px solid #8B4a6a; }
+  .frame-placeholder.f4 { background: linear-gradient(160deg, #111118, #1a1a2a); border: 12px solid #6a6a9a; }
+  .frame-check {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 26px; height: 26px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #0d0d0d;
+    font-weight: bold;
+  }
+  .frame-option input:checked + label .frame-check { display: flex; }
+  .frame-name {
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg3);
+    text-align: center;
+  }
+  .frame-option input:checked + label .frame-name { color: var(--gold); }
+
+  /* Payment options */
+  .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pay-option input[type="radio"] { display: none; }
+  .pay-option label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    font-size: 15px;
+  }
+  .pay-option input:checked + label {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.07);
+    color: var(--gold-light);
+  }
+  .pay-icon { font-size: 20px; }
+  .custom-radio {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    margin-right: auto;
+    flex-shrink: 0;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .pay-option input:checked + label .custom-radio {
+    border-color: var(--gold);
+    background: var(--gold);
+  }
+
+  /* Cash follow-up */
+  #cash-followup {
+    display: none;
+    margin-top: 14px;
+    background: rgba(201,168,76,0.05);
+    border: 1px solid var(--border-gold);
+    border-radius: 10px;
+    padding: 16px 18px;
+    animation: fadeIn 0.3s ease;
+  }
+  #cash-followup label {
+    display: block;
+    font-size: 14px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  #cash-followup input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+  #cash-followup input:focus { border-color: var(--gold); }
+
+  /* Upload area */
+  .upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .upload-area:hover, .upload-area.has-file {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.04);
+  }
+  .upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 32px; margin-bottom: 10px; }
+  .upload-text { font-size: 14px; color: var(--text-muted); }
+  .upload-text strong { color: var(--gold-light); }
+  .upload-preview {
+    display: none;
+    margin-top: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    max-height: 200px;
+  }
+  .upload-preview img { width: 100%; object-fit: contain; max-height: 200px; }
+
+  textarea {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    outline: none;
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--gold); }
+  textarea::placeholder { color: var(--text-muted); }
+
+  /* Language options */
+  .lang-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .lang-option input[type="radio"] { display: none; }
+  .lang-option label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px 16px;
+    background: var(--bg3);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .lang-option input:checked + label {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.08);
+    color: var(--gold-light);
+  }
+  .lang-sample {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--text-muted);
+  }
+  .lang-option input:checked + label .lang-sample { color: var(--gold); }
+
+  /* Submit */
+  .submit-area {
+    text-align: center;
+    padding-top: 10px;
+  }
+  .btn-submit {
+    padding: 16px 48px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light));
+    border: none;
+    border-radius: var(--radius);
+    color: #0d0d0d;
+    font-family: 'Heebo', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s, transform 0.15s;
+    box-shadow: 0 4px 24px rgba(201,168,76,0.25);
+  }
+  .btn-submit:hover { opacity: 0.9; transform: translateY(-2px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  /* Success screen */
+  #success-screen {
+    min-height: 100vh;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 40px 24px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(201,168,76,0.08), transparent 60%), var(--bg);
+  }
+  #success-screen.active { display: flex; }
+  .success-icon { font-size: 64px; margin-bottom: 24px; }
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .success-text { color: var(--text-muted); font-size: 16px; line-height: 1.7; max-width: 360px; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .admin-card { padding: 32px 24px; }
+    .frames-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .client-header .event-name { font-size: 26px; }
+    .form-body { padding: 28px 16px; }
+    .question-card { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== ADMIN SCREEN ====== -->
+<div id="admin-screen" class="active">
+  <div class="admin-card">
+    <div class="logo-area">
+      <div class="brand">✨ העמדה הקסומה</div>
+      <div class="divider-gold"></div>
+      <div class="sub">Magical Production</div>
+    </div>
+    <p class="admin-title">צור קישור אישי ללקוח</p>
+
+    <div class="field">
+      <label>שמות הזוג / שם הלקוח</label>
+      <input type="text" id="admin-name" placeholder="לדוגמה: דנה ויוסי כהן" />
+    </div>
+    <div class="field">
+      <label>תאריך האירוע</label>
+      <input type="date" id="admin-date" />
+    </div>
+    <div class="field">
+      <label>מיקום האירוע</label>
+      <input type="text" id="admin-location" placeholder="לדוגמה: אולם פארק רמת גן" />
+    </div>
+    <div class="field">
+      <label>חבילה</label>
+      <select id="admin-package">
+        <option value="standard">Standard</option>
+      </select>
+    </div>
+
+    <button class="btn-generate" onclick="generateLink()">✨ צור קישור</button>
+
+    <div class="link-result" id="link-result">
+      <div class="link-label">הקישור האישי ללקוח:</div>
+      <div class="link-text" id="link-text"></div>
+      <button class="btn-copy" id="copy-btn" onclick="copyLink()">📋 העתק קישור</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== CLIENT SCREEN ====== -->
+<div id="client-screen">
+  <div class="client-header">
+    <div class="brand">✨ העמדה הקסומה</div>
+    <div class="event-name" id="client-title">שלום!</div>
+    <div class="event-meta" id="event-meta"></div>
+    <p class="welcome-text">
+      כדי שנוכל להכין את הכל בצורה המושלמת לאירוע שלכם,<br>
+      אנחנו מבקשים שתמלאו את הפרטים הקצרים הבאים 🌟
+    </p>
+  </div>
+
+  <div class="form-body">
+    <form id="client-form" action="https://formsubmit.co/magicalphotobooth1@gmail.com" method="POST" enctype="multipart/form-data">
+
+      <!-- Hidden fields -->
+      <input type="hidden" name="_subject" id="email-subject" value="טופס הכנה לאירוע חדש">
+      <input type="hidden" name="_next" value="">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="שם הלקוח" id="hidden-name">
+      <input type="hidden" name="תאריך האירוע" id="hidden-date">
+      <input type="hidden" name="מיקום האירוע" id="hidden-location">
+      <input type="hidden" name="חבילה" id="hidden-package">
+
+      <!-- Q1: Frame style -->
+      <div class="question-card">
+        <div class="q-number">שאלה 1</div>
+        <div class="q-text">איזו מסגרת סטריפ תרצו?</div>
+        <div class="q-sub">בחרו את הסגנון המועדף עליכם</div>
+        <div class="frames-grid">
+          <div class="frame-option">
+            <input type="radio" name="מסגרת סטריפ" id="frame1" value="מסגרת 1" required>
+            <label for="frame1">
+              <!-- Replace src with your actual frame images -->
+              <img src="frame1.jpg" class="frame-img"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                alt="מסגרת 1">
+              <div class="frame-placeholder f1" style="display:none;">
+                <span>🖼️</span>
+                <span>מסגרת 1</span>
+              </div>
+              <div class="frame-check">✓</div>
+              <div class="frame-name">מסגרת 1</div>
+            </label>
+          </div>
+          <div class="frame-option">
+            <input type="radio" name="מסגרת סטריפ" id="frame2" value="מסגרת 2">
+            <label for="frame2">
+              <img src="frame2.jpg" class="frame-img"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                alt="מסגרת 2">
+              <div class="frame-placeholder f2" style="display:none;">
+                <span>🖼️</span>
+                <span>מסגרת 2</span>
+              </div>
+              <div class="frame-check">✓</div>
+              <div class="frame-name">מסגרת 2</div>
+            </label>
+          </div>
+          <div class="frame-option">
+            <input type="radio" name="מסגרת סטריפ" id="frame3" value="מסגרת 3">
+            <label for="frame3">
+              <img src="frame3.jpg" class="frame-img"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                alt="מסגרת 3">
+              <div class="frame-placeholder f3" style="display:none;">
+                <span>🖼️</span>
+                <span>מסגרת 3</span>
+              </div>
+              <div class="frame-check">✓</div>
+              <div class="frame-name">מסגרת 3</div>
+            </label>
+          </div>
+          <div class="frame-option">
+            <input type="radio" name="מסגרת סטריפ" id="frame4" value="מסגרת 4">
+            <label for="frame4">
+              <img src="frame4.jpg" class="frame-img"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                alt="מסגרת 4">
+              <div class="frame-placeholder f4" style="display:none;">
+                <span>🖼️</span>
+                <span>מסגרת 4</span>
+              </div>
+              <div class="frame-check">✓</div>
+              <div class="frame-name">מסגרת 4</div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2: Payment -->
+      <div class="question-card">
+        <div class="q-number">שאלה 2</div>
+        <div class="q-text">איך תרצו לשלם?</div>
+        <div class="payment-options">
+          <div class="pay-option">
+            <input type="radio" name="אמצעי תשלום" id="pay-cash" value="מזומן" onchange="toggleCash()">
+            <label for="pay-cash">
+              <span class="pay-icon">💵</span>
+              <span>מזומן</span>
+              <span class="custom-radio"></span>
+            </label>
+          </div>
+          <div class="pay-option">
+            <input type="radio" name="אמצעי תשלום" id="pay-bank" value="העברה בנקאית" onchange="toggleCash()">
+            <label for="pay-bank">
+              <span class="pay-icon">🏦</span>
+              <span>העברה בנקאית</span>
+              <span class="custom-radio"></span>
+            </label>
+          </div>
+          <div class="pay-option">
+            <input type="radio" name="אמצעי תשלום" id="pay-paybox" value="פייבוקס" onchange="toggleCash()">
+            <label for="pay-paybox">
+              <span class="pay-icon">📱</span>
+              <span>פייבוקס</span>
+              <span class="custom-radio"></span>
+            </label>
+          </div>
+        </div>
+
+        <div id="cash-followup">
+          <label>אצל מי תהיה המעטפה שלא נטריד אתכם באותו היום? 💌</label>
+          <input type="text" name="מוסר המעטפה" placeholder="שם ותפקיד, לדוגמה: אמא של הכלה" />
+        </div>
+      </div>
+
+      <!-- Q3: Invitation upload -->
+      <div class="question-card">
+        <div class="q-number">שאלה 3</div>
+        <div class="q-text">העלו לנו את ההזמנה שלכם 💌</div>
+        <div class="q-sub">משם ניקח השראה ונבנה את עיצוב המסגרות עם השמות שלכם</div>
+
+        <div class="upload-area" id="upload-area">
+          <input type="file" name="הזמנה" id="invitation-file" accept="image/*" onchange="handleUpload(this)">
+          <div class="upload-icon">🖼️</div>
+          <div class="upload-text"><strong>לחצו כאן</strong> או גררו תמונה</div>
+          <div class="upload-text" style="font-size:12px; margin-top:6px;">JPG, PNG עד 10MB</div>
+        </div>
+        <div class="upload-preview" id="upload-preview">
+          <img id="preview-img" src="" alt="הזמנה">
+        </div>
+
+        <textarea name="העדפות עיצוב" placeholder="יש לכם העדפות מסויימות? נשמח לשמוע 😊 (לא חובה)"></textarea>
+      </div>
+
+      <!-- Q4: Language -->
+      <div class="question-card">
+        <div class="q-number">שאלה 4</div>
+        <div class="q-text">תרצו שהשמות יהיו בעברית או אנגלית?</div>
+        <div class="lang-options">
+          <div class="lang-option">
+            <input type="radio" name="שפת השמות" id="lang-he" value="עברית" required>
+            <label for="lang-he">
+              <span class="lang-sample">דנה ויוסי</span>
+              <span>עברית</span>
+            </label>
+          </div>
+          <div class="lang-option">
+            <input type="radio" name="שפת השמות" id="lang-en" value="אנגלית">
+            <label for="lang-en">
+              <span class="lang-sample" style="font-size:15px;">Dana & Yossi</span>
+              <span>English</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-area">
+        <button type="submit" class="btn-submit">שלח ✨</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====== SUCCESS SCREEN ====== -->
+<div id="success-screen">
+  <div class="success-icon">💌</div>
+  <div class="success-title">תודה רבה!</div>
+  <p class="success-text">קיבלנו את כל הפרטים ונהיה מוכנים לאירוע שלכם במיטב 🌟<br><br>מחכים לראותכם!</p>
+</div>
+
+<script>
+  // ===== ROUTING =====
+  const params = new URLSearchParams(window.location.search);
+  const clientName = params.get('name');
+  const clientDate = params.get('date');
+  const clientLocation = params.get('location');
+  const clientPackage = params.get('package');
+
+  if (clientName) {
+    // Show client screen
+    document.getElementById('admin-screen').classList.remove('active');
+    document.getElementById('client-screen').style.display = 'block';
+
+    // Set personalized header
+    document.getElementById('client-title').textContent = `שלום, ${decodeURIComponent(clientName)}! 💛`;
+
+    const meta = document.getElementById('event-meta');
+    if (clientDate) meta.innerHTML += `<span class="meta-pill">📅 ${decodeURIComponent(clientDate)}</span>`;
+    if (clientLocation) meta.innerHTML += `<span class="meta-pill">📍 ${decodeURIComponent(clientLocation)}</span>`;
+    if (clientPackage) meta.innerHTML += `<span class="meta-pill">✨ חבילת ${decodeURIComponent(clientPackage)}</span>`;
+
+    // Set email subject
+    document.getElementById('email-subject').value =
+      `✨ טופס הכנה לאירוע – ${decodeURIComponent(clientName)} | ${decodeURIComponent(clientDate || '')}`;
+
+    // Set hidden fields
+    document.getElementById('hidden-name').value = decodeURIComponent(clientName);
+    document.getElementById('hidden-date').value = decodeURIComponent(clientDate || '');
+    document.getElementById('hidden-location').value = decodeURIComponent(clientLocation || '');
+    document.getElementById('hidden-package').value = decodeURIComponent(clientPackage || '');
+
+    // Set success redirect to same page with ?success=1
+    const successUrl = window.location.origin + window.location.pathname + '?success=1';
+    document.querySelector('input[name="_next"]').value = successUrl;
+
+  } else if (params.get('success') === '1') {
+    document.getElementById('admin-screen').classList.remove('active');
+    document.getElementById('success-screen').classList.add('active');
+  }
+
+  // ===== ADMIN: GENERATE LINK =====
+  function generateLink() {
+    const name = document.getElementById('admin-name').value.trim();
+    const date = document.getElementById('admin-date').value;
+    const location = document.getElementById('admin-location').value.trim();
+    const pkg = document.getElementById('admin-package').value;
+
+    if (!name || !date) {
+      alert('נא למלא שם לקוח ותאריך');
+      return;
+    }
+
+    const base = window.location.origin + window.location.pathname;
+    const formatted = formatDate(date);
+    const url = `${base}?name=${encodeURIComponent(name)}&date=${encodeURIComponent(formatted)}&location=${encodeURIComponent(location)}&package=${encodeURIComponent(pkg)}`;
+
+    document.getElementById('link-text').textContent = url;
+    document.getElementById('link-result').style.display = 'block';
+    document.getElementById('copy-btn').textContent = '📋 העתק קישור';
+    document.getElementById('copy-btn').classList.remove('copied');
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-');
+    return `${d}.${m}.${y}`;
+  }
+
+  function copyLink() {
+    const text = document.getElementById('link-text').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✅ הועתק!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 העתק קישור';
+        btn.classList.remove('copied');
+      }, 2500);
+    });
+  }
+
+  // ===== CASH TOGGLE =====
+  function toggleCash() {
+    const cash = document.getElementById('pay-cash').checked;
+    document.getElementById('cash-followup').style.display = cash ? 'block' : 'none';
+  }
+
+  // ===== IMAGE UPLOAD PREVIEW =====
+  function handleUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById('preview-img').src = e.target.result;
+      document.getElementById('upload-preview').style.display = 'block';
+      document.getElementById('upload-area').classList.add('has-file');
+      document.querySelector('.upload-text').innerHTML = `<strong>${file.name}</strong>`;
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+</body>
+</html>
